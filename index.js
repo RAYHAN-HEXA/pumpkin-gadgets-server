@@ -30,6 +30,7 @@ async function run() {
 await client.connect();
 const db = client.db('HexaAcademy')
 const dbCollection = db.collection('usersHexa')
+const bidsCollection = db.collection('Bids');
 
     // Send a ping to confirm a successful connection
      app.post('/usersHexa',async(req,res) =>{
@@ -59,7 +60,17 @@ const dbCollection = db.collection('usersHexa')
 
     })
 app.get('/usersHexa',async(req,res) =>{
-  const cursor = dbCollection.find();
+  // const projectFileds = {title : 1,price_min : 1 , price_max : 1}
+  // const cursor = dbCollection.find().sort({
+  //   price_min:-1
+  // }).skip(2).limit(5).project(projectFileds);
+  console.log(req.query);
+  const  email  = req.query.email;
+  const query = {};
+  if(email){
+    query.email = email
+  }
+  const cursor = dbCollection.find(query);
   const result = await cursor.toArray();
   res.send(result);
 })
@@ -69,7 +80,18 @@ app.get('/usersHexa/:id',async(req,res)=>{
   const result = await dbCollection.findOne(query);
   res.send(result)
 })
-    
+    //bids related a[pi]
+ app.get('/Bids',async(req,res) =>{
+  const email = req.query.email;
+  const queryfield = {}; 
+  if(email){
+    queryfield.buyer_email= email
+  }
+  const cursor = bidsCollection.find(queryfield);
+  const result = await cursor.toArray();
+  res.send(result)
+ })
+
     await client.db("admin").command({ ping: 1 });
     console.log("Pinged your deployment. You successfully connected to MongoDB!");
    
